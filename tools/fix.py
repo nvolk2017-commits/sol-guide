@@ -27,7 +27,9 @@ put('.plus{-webkit-text-stroke:0}', '')
 arrow = '<svg class="arr" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 8.5l7-7M3 1.5h5.5V7"/></svg>'
 s = re.sub(r'([^\s<>]{1,30}) ↗', lambda m: f'<span class="nw">{m[1]}{arrow}</span>', s).replace('↗', arrow)
 
-s = s.replace(' ₽', '\u00a0₽')  # сумма и знак рубля не разрываются
+s = re.sub(r'(?<=\d) (?=(?:₽|г|мл)(?![а-яё]))', '\u00a0', s)  # «25 г» и «350 ₽» не разрываются
+s = re.sub(r'<strong>(\d+–\d+ секунд)</strong>', r'<strong class="nw">\1</strong>', s)
+s = re.sub(r'\. (<a href="#[\w-]+">Фото и )', r'<br>\1', s)  # ссылка на фото в таблицах — с новой строки
 
 # Огрехи вёрстки
 put('</style></head>', '''
@@ -37,7 +39,7 @@ put('</style></head>', '''
 .answer ul{margin:0 0 10px;padding-left:23px}.answer>:last-child{margin-bottom:0}
 .answer .note+*,.answer .sample+*,.answer .path+*{margin-top:14px}.answer .note+.rate-heading{margin-top:22px}
 .legend>span{display:block;position:relative;padding-left:20px}.legend .dot{position:absolute;left:0;top:.42em}
-@media(min-width:900px){.nav a{padding:9px 11px}}
+@media(min-width:900px){.nav a{padding:9px 11px}.mixes{grid-template-columns:1fr 1fr}}
 </style></head>''')
 
 # «61 вопрос», а не «61 вопросов»
