@@ -27,9 +27,14 @@ put('.plus{-webkit-text-stroke:0}', '')
 arrow = '<svg class="arr" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 8.5l7-7M3 1.5h5.5V7"/></svg>'
 s = re.sub(r'([^\s<>]{1,30}) ↗', lambda m: f'<span class="nw">{m[1]}{arrow}</span>', s).replace('↗', arrow)
 
-s = re.sub(r'(?<=\d) (?=(?:₽|г|мл)(?![а-яё]))', '\u00a0', s)  # «25 г» и «350 ₽» не разрываются
+s = re.sub(r'(?<=\d) (?=(?:₽|г|мл|ч|мин)(?![а-яё]))', '\u00a0', s)  # «25 г» и «350 ₽» не разрываются
+s = re.sub(r'(?<=\d\u00a0ч) (?=\d)', '\u00a0', s)
+s = s.replace('<th>МАТ 1/2<', '<th>МАТ\u00a01/2<').replace('<th>REFORMER 1<', '<th>REFORMER\u00a01<')
 s = re.sub(r'<strong>(\d+–\d+ секунд)</strong>', r'<strong class="nw">\1</strong>', s)
 s = re.sub(r'\. (<a href="#[\w-]+">Фото и )', r'<br>\1', s)  # ссылка на фото в таблицах — с новой строки
+
+# Названия как в приложении SÕL (сверено с sol-app 25.12.2026)
+s = s.replace('«Главное»', '«Главная»').replace('«Приглашение и код для сайта»', '«Приглашения и код для сайта»')
 
 # Огрехи вёрстки
 put('</style></head>', '''
@@ -40,6 +45,19 @@ put('</style></head>', '''
 .answer .note+*,.answer .sample+*,.answer .path+*{margin-top:14px}.answer .note+.rate-heading{margin-top:22px}
 .legend>span{display:block;position:relative;padding-left:20px}.legend .dot{position:absolute;left:0;top:.42em}
 @media(min-width:900px){.nav a{padding:9px 11px}.mixes{grid-template-columns:1fr 1fr}}
+
+/* Читаемость: крупнее текст, подписи и области нажатия */
+body,.answer,.qsummary,.check label{font-size:16px}
+.answer,.check label{line-height:1.6}header p{font-size:16px}
+table{font-size:15px}.nav a,.help-link,.toolbar,.toolbar button,.reset,.progresslabel,.rate-card summary,.rate-hint,.sectionhead p,.contactrole,.storage-photo figcaption{font-size:14px}
+.eyebrow{font-size:12px}.num{font-size:14px}.rate-heading{font-size:17px}#q-sales-3 h3{font-size:17px}.paycode summary,.recipe-sheet summary{font-size:15px}
+.searchbox input::placeholder{color:var(--muted);opacity:1;font-size:15px}
+.toolbar button,.reset{padding:11px 0}.reset{margin-top:2px}.toolbar{margin-bottom:12px}
+.answer a{padding:6px 0}.check label{padding:9px 0}.check input{width:20px;height:20px;margin-top:3px}
+.contactavatar{background:linear-gradient(145deg,#8f4e61,#6a2c3f)}
+@media(max-width:550px){.rate-table table{font-size:14px}.rate-table th,.rate-table td{padding:9px 4px}.rate-table th:first-child{min-width:0}.rate-table th{font-size:13px}}
+@media(max-width:345px){.rate-table table{font-size:12px}.rate-table th{font-size:11px}.rate-table th,.rate-table td{padding:9px 3px}.help-link{font-size:13px;padding:11px 14px;gap:9px}}
+@media(min-width:900px){.nav a{font-size:13.5px;padding:9px 10px}.nav{gap:7px}}
 </style></head>''')
 
 # «61 вопрос», а не «61 вопросов»
