@@ -33,6 +33,9 @@ s = s.replace('<th>МАТ 1/2<', '<th>МАТ\u00a01/2<').replace('<th>REFORMER 1
 s = re.sub(r'<strong>(\d+–\d+ секунд)</strong>', r'<strong class="nw">\1</strong>', s)
 s = re.sub(r'\. (<a href="#[\w-]+">Фото и )', r'<br>\1', s)  # ссылка на фото в таблицах — с новой строки
 
+# Решение от 25.12.2026: у коктейля одна цена, 350 ₽
+s = s.replace('350 / 400 ₽', '350 ₽').replace('350 / 400\u00a0₽', '350\u00a0₽').replace('<p>Цена коктейля зависит от выбранного вида.</p>', '')
+
 # Названия как в приложении SÕL (сверено с sol-app 25.12.2026)
 s = s.replace('«Главное»', '«Главная»').replace('«Приглашение и код для сайта»', '«Приглашения и код для сайта»')
 
@@ -58,7 +61,21 @@ table{font-size:15px}.nav a,.help-link,.toolbar,.toolbar button,.reset,.progress
 @media(max-width:550px){.rate-table table{font-size:14px}.rate-table th,.rate-table td{padding:9px 4px}.rate-table th:first-child{min-width:0}.rate-table th{font-size:13px}}
 @media(max-width:345px){.rate-table table{font-size:12px}.rate-table th{font-size:11px}.rate-table th,.rate-table td{padding:9px 3px}.help-link{font-size:13px;padding:11px 14px;gap:9px}}
 @media(min-width:900px){.nav a{font-size:13.5px;padding:9px 10px}.nav{gap:7px}}
+
+/* Просмотр крупно по нажатию */
+.zoomable{display:block;position:relative;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.zoomable svg{position:absolute;top:10px;right:10px;width:38px;height:38px;padding:8px;border-radius:50%;background:var(--wine);fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;box-shadow:0 2px 8px #0003}
+.zoom{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--milk);color:var(--ink)}
+.zoom[open]{display:flex;flex-direction:column}.zoom::backdrop{background:var(--milk)}
+.zoombar{flex:none;display:flex;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 10px calc(12px + env(safe-area-inset-left));border-bottom:1px solid var(--line)}
+.zoombar button{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:100px;background:#fff;color:var(--wine);font-size:15px;font-weight:550}
+.zoombar [data-close]{background:var(--wine);border-color:var(--wine);color:#fff}
+.zoomview{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.zoomview img{flex:none;display:block;height:auto;margin:auto;cursor:zoom-in}
+html:has(.zoom[open]){overflow:hidden}
+@media print{.zoomable svg,.zoom{display:none}}
 </style></head>''')
+put('</body>', (here / 'zoom.html').read_text(encoding='utf-8') + '</body>')
 
 # «61 вопрос», а не «61 вопросов»
 put("sections.length+' разделов · '+qs.length+' вопросов'",

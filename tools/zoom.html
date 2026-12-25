@@ -1,0 +1,16 @@
+<dialog class="zoom" aria-label="Просмотр крупно"><div class="zoombar"><button type="button" data-fit>Показать целиком</button><button type="button" data-close>Закрыть</button></div><div class="zoomview"><img alt=""></div></dialog>
+<script>
+(()=>{const d=document.querySelector('.zoom');if(!d.showModal)return;
+const view=d.querySelector('.zoomview'),big=view.querySelector('img'),fit=d.querySelector('[data-fit]');let whole=false,scale=2.05,center=null;
+// scale — во сколько раз картинка шире экрана, center — середина текста по ширине (долей картинки); fx, fy — точка нажатия.
+// Таблица пропорций крупнее и двигается вбок; тарифы и этапы — так, чтобы строки влезали в экран целиком
+function size(fx,fy){const w=view.clientWidth,h=view.clientHeight,r=big.naturalWidth/big.naturalHeight;const W=whole?Math.min(w,h*r):Math.min(big.naturalWidth,w*scale);if(!whole&&center!==null)fx=center;big.style.width=W+'px';fit.textContent=whole?'Увеличить':'Показать целиком';view.scrollLeft=fx*W-w/2;view.scrollTop=fy*W/r-h/2}
+const point=(e,i)=>{const b=i.getBoundingClientRect();return e.detail?[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]:[0,0]};
+document.querySelectorAll('.rate-card img,.recipe-sheet img').forEach(i=>{const b=document.createElement('button');b.type='button';b.className='zoomable';b.setAttribute('aria-label','Открыть крупно: '+i.alt);i.before(b);b.append(i);b.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20M10.5 7.8v5.4M7.8 10.5h5.4"/></svg>');
+b.addEventListener('click',async e=>{const p=point(e,i);big.src=i.src;big.alt=i.alt;await big.decode().catch(()=>{});whole=false;[scale,center]=i.closest('.rate-card')?[1.28,.47]:i.alt.startsWith('Памятка')?[2.05,null]:[1.28,.525];d.showModal();size(...p)})});
+big.addEventListener('click',e=>{const p=point(e,big);whole=!whole;size(...p)});
+fit.addEventListener('click',()=>{whole=!whole;size(0,0)});
+d.querySelector('[data-close]').addEventListener('click',()=>d.close());
+view.addEventListener('click',e=>{if(e.target===view)d.close()});
+addEventListener('resize',()=>{if(d.open)size((view.scrollLeft+view.clientWidth/2)/big.clientWidth,(view.scrollTop+view.clientHeight/2)/big.clientHeight)})})();
+</script>
